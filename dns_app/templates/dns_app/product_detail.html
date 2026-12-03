@@ -1,0 +1,26 @@
+{% extends 'dns_app/base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<h2>{{ product.name }}</h2>
+<p class="price">{{ product.price }} ₽</p>
+<p><strong>Категория:</strong> {{ product.catalog.name }}</p>
+<p><strong>Производитель:</strong> {{ product.manufacturer.brand_name }}</p>
+<p><strong>Гарантия:</strong> {{ product.warranty.period }}</p>
+
+<form method="post" action="{% url 'cart_add' product.id %}">
+    {% csrf_token %}
+    <button type="submit" class="btn">Добавить в корзину</button>
+</form>
+
+<h3>Характеристики</h3>
+<table>
+    {% for ch in characteristics %}
+    <tr><td>{{ ch.characteristic.name }}</td><td>{{ ch.value }}</td></tr>
+    {% empty %}<tr><td colspan="2">Нет характеристик</td></tr>{% endfor %}
+</table>
+
+<h3>Отзывы</h3>
+{% for r in reviews %}
+<p><strong>{{ r.user.login }}:</strong> {{ r.text }}</p>
+{% empty %}<p>Отзывов пока нет</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'dns_app/base.html' %}
+{% block title %}Вход в систему{% endblock %}
+{% block content %}
+<div style="max-width: 400px; margin: 50px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center; margin-bottom: 20px;">🔐 Вход в систему</h2>
+    
+    {% if messages %}
+    {% for message in messages %}
+    <div style="background: {% if message.tags == 'error' %}#f44336{% else %}#4CAF50{% endif %}; 
+                color: white; padding: 10px; border-radius: 4px; margin-bottom: 15px;">
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    
+    <form method="post">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Логин:</label>
+            <input type="text" name="username" required 
+                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Пароль:</label>
+            <input type="password" name="password" required 
+                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">Войти</button>
+    </form>
+    
+    <p style="text-align: center; margin-top: 15px; color: #666;">
+        Тестовый аккаунт: <strong>client / 12345</strong>
+    </p>
+</div>
+{% endblock %}

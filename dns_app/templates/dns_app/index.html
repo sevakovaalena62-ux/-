@@ -1,0 +1,18 @@
+{% extends 'dns_app/base.html' %}
+{% block title %}Главная {% endblock %}
+{% block content %}
+<h2>Популярные товары</h2>
+<div class="grid">
+    {% for product in products %}
+    <div class="card">
+        <a href="/product/{{ product.id }}/"><h3>{{ product.name }}</h3></a>
+        <p>{{ product.catalog.name }} · {{ product.manufacturer.brand_name }}</p>
+        <p class="price">{{ product.price }} ₽</p>
+        <form method="post" action="{% url 'cart_add' product.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn">В корзину</button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

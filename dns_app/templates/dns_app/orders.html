@@ -1,0 +1,45 @@
+{% extends 'dns_app/base.html' %}
+{% block title %}Мои заказы{% endblock %}
+{% block content %}
+<h2>📋 Мои заказы</h2>
+
+{% if orders_data %}
+    {% for order_data in orders_data %}
+    <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="margin: 0;">Заказ #{{ order_data.order.id }}</h3>
+            <span style="background: {% if order_data.order.status.status_name == 'Доставлен' %}#4CAF50{% elif order_data.order.status.status_name == 'В пути' %}#FF9800{% else %}#2196F3{% endif %};
+                       color: white; padding: 5px 15px; border-radius: 20px; font-size: 14px;">
+                {{ order_data.order.status.status_name }}
+            </span>
+        </div>
+
+        <table style="margin-bottom: 15px;">
+            <tr><th>Товар</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr>
+            {% for item in order_data.items %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.price }} ₽</td>
+                <td>{{ item.subtotal }} ₽</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div style="border-top: 2px solid #eee; padding-top: 10px;">
+            <p><strong>💳 Способ оплаты:</strong> {{ order_data.order.payment_method.method_name }}</p>
+            <p><strong>📊 Статус оплаты:</strong> {{ order_data.order.payment_status.status_name }}</p>
+            {% if order_data.order.delivery %}
+            <p><strong>🚚 Доставка:</strong> {{ order_data.order.delivery.contacts }}</p>
+            {% endif %}
+            <p style="font-size: 20px; font-weight: bold; color: #4CAF50;">Итого: {{ order_data.total }} ₽</p>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div style="background: white; padding: 40px; text-align: center; border-radius: 8px;">
+        <h3>📭 У вас пока нет заказов</h3>
+        <p><a href="/products/" class="btn">Перейти в каталог</a></p>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'dns_app/base.html' %}
+{% block title %}Оформление заказа{% endblock %}
+{% block content %}
+<h2>💳 Оформление заказа</h2>
+
+<div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+    <h3>📦 Ваш заказ</h3>
+    <table>
+        <tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Сумма</th></tr>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+            <td>{{ item.product.price }} ₽</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.subtotal }} ₽</td>
+        </tr>
+        {% endfor %}
+        <tr><th colspan="3">Итого:</th><th>{{ total }} ₽</th></tr>
+    </table>
+</div>
+
+<form method="post" action="{% url 'checkout' %}" id="checkoutForm">
+    {% csrf_token %}
+    
+    <!-- Выбор магазина -->
+    <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+        <h3>🏪 Выберите магазин (ПВЗ)</h3>
+        <select name="shop_id" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+            <option value="">-- Выберите магазин --</option>
+            {% for shop in shops %}
+            <option value="{{ shop.id }}">
+                {{ shop.address.city.city_name }}, {{ shop.address.street.street_name }}, {{ shop.address.house }}
+                ({{ shop.contacts }})
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <!-- Оплата картой -->
+    <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+        <h3>💳 Оплата картой</h3>
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Номер карты (12 цифр):</label>
+            <input type="text" id="cardNumber" name="card_number" required
+                   placeholder="XXXX XXXX XXXX"
+                   maxlength="14"
+                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px; letter-spacing: 2px;">
+            <small style="color: #666;">Формат: XXXX XXXX XXXX (любые 12 цифр)</small>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div>
+                <label style="display: block; margin-bottom: 5px; font-weight: bold;">Срок действия:</label>
+                <input type="text" name="card_expiry" required
+                       placeholder="ММ/ГГ"
+                       maxlength="5"
+                       style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 5px; font-weight: bold;">CVV:</label>
+                <input type="password" name="card_cvv" required
+                       placeholder="***"
+                       maxlength="3"
+                       style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+            </div>
+        </div>
+    </div>
+    
+    <button type="submit" class="btn" style="background: #4CAF50; font-size: 18px; padding: 15px 30px; width: 100%;">
+        ✅ Оплатить и оформить заказ
+    </button>
+</form>
+
+<script>
+// Маска для номера карты: XXXX XXXX XXXX
+document.getElementById('cardNumber').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, ''); // Убираем всё кроме цифр
+    let formatted = '';
+    
+    for (let i = 0; i < value.length && i < 12; i++) {
+        if (i > 0 && i % 4 === 0) {
+            formatted += ' ';
+        }
+        formatted += value[i];
+    }
+    
+    e.target.value = formatted;
+});
+
+// Маска для срока действия: ММ/ГГ
+document.querySelector('input[name="card_expiry"]').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length >= 2) {
+        value = value.substring(0, 2) + '/' + value.substring(2, 4);
+    }
+    e.target.value = value;
+});
+</script>
+{% endblock %}

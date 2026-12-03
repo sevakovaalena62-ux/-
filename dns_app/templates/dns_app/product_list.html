@@ -1,0 +1,107 @@
+{% extends 'dns_app/base.html' %}
+{% block title %}Каталог товаров{% endblock %}
+{% block content %}
+
+<h2>Каталог товаров</h2>
+
+<!-- ФОРМА ПОИСКА И ФИЛЬТРАЦИИ -->
+<div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+    <form method="get" action="/products/">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px;">
+
+            <!-- Поиск -->
+            <div>
+                <label><strong>🔍 Поиск:</strong></label>
+                <input type="text" name="search" value="{{ search }}"
+                       placeholder="Название товара..."
+                       style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+            </div>
+
+            <!-- Категория -->
+            <div>
+                <label><strong>📂 Категория:</strong></label>
+                <select name="catalog" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    <option value="">Все категории</option>
+                    {% for c in catalogs %}
+                    <option value="{{ c.id }}" {% if c.id|stringformat:"d" == catalog_id %}selected{% endif %}>
+                        {{ c.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Производитель -->
+            <div>
+                <label><strong>🏭 Производитель:</strong></label>
+                <select name="manufacturer" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    <option value="">Все производители</option>
+                    {% for m in manufacturers %}
+                    <option value="{{ m.id }}" {% if m.id|stringformat:"d" == manufacturer_id %}selected{% endif %}>
+                        {{ m.brand_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Цена от -->
+            <div>
+                <label><strong>💰 Цена от (₽):</strong></label>
+                <input type="number" name="price_min" value="{{ price_min }}"
+                       placeholder="0" min="0"
+                       style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+            </div>
+
+            <!-- Цена до -->
+            <div>
+                <label><strong>💰 Цена до (₽):</strong></label>
+                <input type="number" name="price_max" value="{{ price_max }}"
+                       placeholder="999999" min="0"
+                       style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+            </div>
+
+            <!-- Сортировка -->
+            <div>
+                <label><strong>📊 Сортировка:</strong></label>
+                <select name="sort" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    <option value="">По умолчанию</option>
+                    <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Сначала дешёвые</option>
+                    <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Сначала дорогие</option>
+                    <option value="name" {% if sort == 'name' %}selected{% endif %}>По названию (А-Я)</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn">Применить фильтры</button>
+            <a href="/products/" class="btn" style="background: #666;">Сбросить</a>
+        </div>
+    </form>
+</div>
+
+<!-- РЕЗУЛЬТАТЫ -->
+<p style="color: #666;">Найдено товаров: <strong>{{ products|length }}</strong></p>
+
+{% if products %}
+<div class="grid">
+    {% for product in products %}
+    <div class="card">
+        <a href="/product/{{ product.id }}/">
+            <h3>{{ product.name }}</h3>
+        </a>
+        <p>{{ product.catalog.name }} · {{ product.manufacturer.brand_name }}</p>
+        <p class="price">{{ product.price }} ₽</p>
+        <form method="post" action="{% url 'cart_add' product.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn">В корзину</button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="background: white; padding: 40px; text-align: center; border-radius: 8px;">
+    <h3>😕 Товары не найдены</h3>
+    <p>Попробуйте изменить параметры фильтрации или <a href="/products/">сбросить фильтры</a>.</p>
+</div>
+{% endif %}
+
+{% endblock %}
